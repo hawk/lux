@@ -1598,7 +1598,7 @@ port_close_wait_and_exit(C, DownReason, #result{} = Res) ->
     ?TRACE_ME2(40, C#cstate.name, close_wait_and_exit, [Res]),
     flush_logs(C),
     kill_and_wait_for_os_pid(C),
-    catch port_close(C#cstate.port),
+    try port_close(C#cstate.port) catch _:_ -> ok end,
     exit(DownReason).
 
 kill_and_wait_for_os_pid(#cstate{exit_status = undefined, port = Port} = C) ->
