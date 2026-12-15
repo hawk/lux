@@ -659,59 +659,63 @@ verbatim_match(_Actual, <<>>) ->
 verbatim_match(Actual, Expected) ->
     verbatim_search(Actual, Expected, Expected, 0).
 
-verbatim_search(Actual, Expected, Orig, Pos) ->
+verbatim_search(Actual, Expected, OrigExpected, Pos) ->
     {Add, Actual2} = verbatim_normalize(Actual),
     {_Sub, Expected2} = verbatim_normalize(Expected),
-    verbatim_search2(Actual2, Expected2, Orig, Pos+Add).
+    verbatim_search2(Actual2, Expected2, OrigExpected, Pos+Add).
 
 verbatim_search2(<<Match:1/binary, Actual/binary>>,
                  <<Match:1/binary, Expected/binary>>,
-                 Orig,
+                 OrigExpected,
                  Pos) ->
     %% First char is matching - try to collect consecutive chars
 %io:format("SEARCH MATCH ~p ~p\n", [Match, Pos]),
-    verbatim_collect(Actual, Expected, Orig, Pos, Pos+1, 1);
+    verbatim_collect(Actual, Expected, Actual, OrigExpected, Pos, Pos+1, 1);
 verbatim_search2(<<_A:1/binary, Actual/binary>>,
                  Expected,
-                 Orig,
+                 OrigExpected,
                  Pos) ->
     %% Char does not match - try next char
 %io:format("SEARCH NOMATCH ~p ~p\n", [_A, Pos+1]),
-    verbatim_search(Actual, Expected, Orig, Pos+1);
+    verbatim_search(Actual, Expected, OrigExpected, Pos+1);
 verbatim_search2(_Actual,
                  _Expected,
-                 _Orig,
+                 _OrigExpected,
                  _Pos) ->
     nomatch.
 
-verbatim_collect(Actual, Expected, Orig, Base, Pos, Len) ->
+verbatim_collect(Actual, Expected, Orig, OrigExpected, Base, Pos, Len) ->
     {Add, Actual2} = verbatim_normalize(Actual),
     {_Sub, Expected2} = verbatim_normalize(Expected),
-    verbatim_collect2(Actual2, Expected2, Orig, Base, Pos+Add, Len+Add).
+    verbatim_collect2(Actual2, Expected2, Orig, OrigExpected,
+                      Base, Pos+Add, Len+Add).
 
 verbatim_collect2(<<Match:1/binary, Actual/binary>>,
                   <<Match:1/binary, Expected/binary>>,
                   Orig,
+                  OrigExpected,
                   Base,
                   Pos,
                   Len) ->
     %% Match
 %io:format("COLLECT MATCH ~p ~p (~p)\n", [Match, Base, Pos+1]),
-    verbatim_collect(Actual, Expected, Orig, Base, Pos+1, Len+1);
-verbatim_collect2(<<_A:1/binary, Actual/binary>>,
+    verbatim_collect(Actual, Expected, Orig, OrigExpected, Base, Pos+1, Len+1);
+verbatim_collect2(<<_A:1/binary, _Actual/binary>>,
                   <<_E:1/binary, _/binary>>,
                   Orig,
-                  _Base,
-                  Pos,
+                  OrigExpected,
+                  Base,
+                  _Pos,
                   _Len) ->
-    %% No match
-%io:format("COLLECT NOMATCH ~p ~p (~p)\n", [_A, _Base, Pos+1]),
-    verbatim_search(Actual, Orig, Orig, Pos+1);
-verbatim_collect2(_Actual, <<>>, _Orig, Base, _Pos, Len) ->
+    %% No match - restart the search at the char after Base,
+    %% as a match may start inside the partially matched chars
+%io:format("COLLECT NOMATCH ~p ~p (~p)\n", [_A, Base, Base+1]),
+    verbatim_search(Orig, OrigExpected, OrigExpected, Base+1);
+verbatim_collect2(_Actual, <<>>, _Orig, _OrigExpected, Base, _Pos, Len) ->
     %% Match completed
 %io:format("COLLECT COMPLETE ~p (~p)\n", [Base, _Pos]),
     {match, [{Base, Len}]};
-verbatim_collect2(<<>>, _Expected, _Orig, _Base, _Pos, _Len) ->
+verbatim_collect2(<<>>, _Expected, _Orig, _OrigExpected, _Base, _Pos, _Len) ->
     %% No match
     nomatch.
 

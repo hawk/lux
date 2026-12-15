@@ -6,3 +6,11 @@
     ???abc
     ???def
     ???ghi
+
+    # A partial match must not hide a match starting inside it
+    !echo "a""a""p""a"
+    ???apa
+    !echo "a""a""a""b"
+    ???aaab
+    !echo "a""b""a""b""a""b""c"
+    ???ababc
