@@ -1,0 +1,26 @@
+[doc Precedence of config var settings]
+
+[include include/macros.luxinc]
+
+[macro run_lux log_dir vars file]
+    !$${LUX_BIN}/lux --log_dir=$LUX_EXTRA_LOGS/${log_dir} \
+                --config_dir=var_override/luxcfg \
+                --config_name=var_override \
+                ${vars} var_override/${file}
+    [invoke check_status $OK]
+[endmacro]
+
+[shell test]
+    -LUX ERROR
+
+    [progress config file]
+    [invoke run_lux config "--var=EXPECTED=from_config" config_var.lux]
+
+    [progress command line overrides config file]
+    [invoke run_lux cmd_cfg "--var=EXPECTED=from_cmd --var=MY_VAR=from_cmd" config_var.lux]
+
+    [progress script overrides config file]
+    [invoke run_lux script "--var=EXPECTED=from_script" script_var.lux]
+
+    [progress command line overrides script]
+    [invoke run_lux cmd_script "--var=EXPECTED=from_cmd --var=MY_VAR=from_cmd" script_var.lux]

@@ -1,0 +1,2 @@
+[config var=MY_VAR=from_config]
+[config var=OTHER_VAR=from_config]

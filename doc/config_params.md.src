@@ -121,7 +121,11 @@ given. Defaults to `.*.lux$`.
 
 **--var**  
 Overrides environment variable settings. Each entry must be of the
-form `var=value`.
+form `var=value`. If the same variable is set more than once, the
+setting with the highest precedence wins: `--var` on the command line
+overrides `[config var=...]` in a script, which in turn overrides
+`[config var=...]` in a `.luxcfg` file. Variables with other names
+are not affected.
 
 **--config\_name ConfigName**  
 Normally Lux figures out which system software/hardware it runs on,

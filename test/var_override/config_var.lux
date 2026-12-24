@@ -1,0 +1,5 @@
+[doc Print variables set in the config file and on the command line]
+
+[shell show]
+    !echo "MY_VAR=<$MY_VAR> OTHER_VAR=<$OTHER_VAR>"
+    ?MY_VAR=<${EXPECTED}> OTHER_VAR=<from_config>

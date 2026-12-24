@@ -454,12 +454,27 @@ append_config_val(Name, Val, Oper, SubTypes, Pos, OldI, OldU) ->
             NewVals =
                 case Oper =:= reset andalso not lists:member(Name, OldU) of
                     true  -> [NewVal];
-                    false -> OldVals ++ [NewVal]
+                    false -> drop_overridden(Name, NewVal, OldVals) ++ [NewVal]
                 end,
             {{ok, setelement(Pos, NewI, NewVals)}, NewU};
         {error, Reason} ->
             {{error, Reason}, OldU}
     end.
+
+%% Config values are applied in increasing order of precedence
+%% (defaults, config files, script, command line) and variables are
+%% looked up by first match. Remove earlier settings of the same
+%% variable, so the one with the highest precedence is used.
+drop_overridden(var, NewVal, OldVals) ->
+    case lists:splitwith(fun(C) -> C =/= $= end, NewVal) of
+        {VarName, [$= | _]} ->
+            Prefix = VarName ++ "=",
+            [V || V <- OldVals, not lists:prefix(Prefix, V)];
+        _ ->
+            OldVals
+    end;
+drop_overridden(_Name, _NewVal, OldVals) ->
+    OldVals.
 
 wait_for_done(I, Pid, Docs) ->
     receive
