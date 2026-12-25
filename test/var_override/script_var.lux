@@ -1,0 +1,7 @@
+[doc Script config var overrides the config file]
+
+[config var=MY_VAR=from_script]
+
+[shell show]
+    !echo "MY_VAR=<$MY_VAR> OTHER_VAR=<$OTHER_VAR>"
+    ?MY_VAR=<${EXPECTED}> OTHER_VAR=<from_config>

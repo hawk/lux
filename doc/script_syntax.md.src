@@ -444,8 +444,9 @@ assignment takes place during parsing of the script file. The
 configuration parameters in **architecture specific files** can be
 overridden by **command line options**. For example `[config
 timeout=2000]` can be overridden with `--timeout=4000`.  Explicit
-`[config Var=Value]` settings in scripts takes however precedence over
-settings in architecture specific files and command line options. See
+`[config Var=Value]` settings in scripts take precedence over settings
+in architecture specific files, but can in turn be overridden by
+command line options. See
 the section *Configuration parameters* about valid configuration
 parameters. Some config parameters can have multiple values, such as
 `skip` and `require`. See their respective descriptions. See also the
