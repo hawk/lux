@@ -79,6 +79,18 @@
            ).
 -endif.
 
+%% erlang:exit/2 is deprecated in OTP 30 in favor of erlang:exit_signal/2,
+%% which is documented as available since OTP 29.
+-ifdef(OTP_RELEASE).
+-if(?OTP_RELEASE >= 29).
+    -define(EXIT_SIGNAL(Pid, Reason), erlang:exit_signal(Pid, Reason)).
+-else.
+    -define(EXIT_SIGNAL(Pid, Reason), erlang:exit(Pid, Reason)).
+-endif.
+-else.
+    -define(EXIT_SIGNAL(Pid, Reason), erlang:exit(Pid, Reason)).
+-endif.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %% Records
 

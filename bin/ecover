@@ -413,7 +413,7 @@ forward_input(Port) ->
             exit(normal);
         {error, Reason} ->
             ReasonStr = file:format_fatal(Reason),
-            catch log("\nSTDIN READ ERROR: ~s\n", [ReasonStr]),
+            try log("\nSTDIN READ ERROR: ~s\n", [ReasonStr]) catch _:_ -> ok end,
             exit(normal);
         Data when is_list(Data) ->
             try
@@ -421,7 +421,9 @@ forward_input(Port) ->
                 forward_input(Port)
             catch
                 error:Reason ->
-                    catch log("\nSTDIN FORWARD ERROR: ~s\n", [Reason]),
+                    try log("\nSTDIN FORWARD ERROR: ~s\n", [Reason])
+                    catch _:_ -> ok
+                    end,
                     exit(normal)
             end
     end.

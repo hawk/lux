@@ -9,7 +9,7 @@
 
 -export([format_results/2, validate_html/2, parse_files/5]).
 
--include_lib("lux.hrl").
+-include("lux.hrl").
 -include_lib("xmerl/include/xmerl.hrl").
 
 validate_html(HtmlFile, Opts) when is_list(HtmlFile) ->
