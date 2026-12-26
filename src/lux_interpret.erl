@@ -1395,12 +1395,12 @@ delete_shell(#istate{active_shell = ActiveShell, shells = OldShells} = I,
     end.
 
 kill_shell(Pid) ->
-    exit(Pid, shutdown),
+    ?EXIT_SIGNAL(Pid, shutdown),
     receive
         {'DOWN', _, process, Pid, _Reason} ->
             ok
     after 100 ->
-            exit(Pid, kill)
+            ?EXIT_SIGNAL(Pid, kill)
     end.
 
 all_shells(#istate{shells = OtherShells, active_shell = ActiveShell}) ->
